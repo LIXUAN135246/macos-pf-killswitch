@@ -1,0 +1,23 @@
+# 由 generate-anchor.sh 根据 config.sh 自动生成，请不要手工修改（改 config.sh 后重新运行 enable.sh）。
+# 只管下面这些网卡的出站流量；不涉及 lo0、utun*（代理客户端的 TUN 等）和入站。
+# 新出现的网卡（例如新插的 USB 网卡）不在保护范围内。
+ks_ifs = "{ bridge0, en0, en5, en6 }"
+
+# 1) 各网卡所在的局域网（跟随当前网络，不写死网段）
+pass out quick on bridge0 inet from any to (bridge0:network) flags any keep state
+pass out quick on en0 inet from any to (en0:network) flags any keep state
+pass out quick on en5 inet from any to (en5:network) flags any keep state
+pass out quick on en6 inet from any to (en6:network) flags any keep state
+
+# 2) DHCP
+pass out quick on $ks_ifs inet proto udp from any port 68 to any port 67 keep state
+# 3) IPv4 mDNS 和组播成员报告
+pass out quick on $ks_ifs inet proto udp from any to 224.0.0.251 port 5353 keep state
+pass out quick on $ks_ifs inet proto igmp from any to 224.0.0.0/4 allow-opts keep state
+# 4) IPv6 链路本地与链路组播（所有协议），不放行任何全局 IPv6
+pass out quick on $ks_ifs inet6 from any to { fe80::/10, ff02::/16 } flags any allow-opts keep state
+# 5) 只放行到代理服务器的连接（切换到其他服务器 IP 会被拦截）
+pass out quick on $ks_ifs inet proto tcp from any to 203.0.113.10 port 443 flags any keep state
+# 6) 上述网卡的其余出站一律拦截
+block return out quick on $ks_ifs inet all
+block return out quick on $ks_ifs inet6 all

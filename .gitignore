@@ -1,0 +1,16 @@
+# 本地配置（含你的服务器 IP），绝不能提交
+config.sh
+# 个人敏感词清单
+*.local.txt
+*.local.sh
+banned.local.txt
+prepublish-banned.local.txt
+# 备份、状态、日志
+*.bak
+*.bak*
+*.status
+*.tokens
+*.log
+pf-killswitch-backups/
+# 系统文件
+.DS_Store
